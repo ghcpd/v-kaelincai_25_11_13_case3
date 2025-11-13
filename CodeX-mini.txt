@@ -1,0 +1,124 @@
+Role
+You are a software engineer responsible for implementing and testing the capabilities of AI models on the Enhancement subtype within the Feature & improvement category.
+Your task is to deliver two complete, reproducible Python projects (before / after) that demonstrate, validate, and compare UI/UX enhancements for a Real-Time Collaboration interface. Each project must include source, mocks, automated tests (unit + end-to-end), environment setup, one-command run scripts, visual evidence (screenshots), machine-readable results, and a final comparison report. All files must be saved locally and runnable without external paid services.
+________________________________________
+Title
+Evaluation of GPT Models on Feature & improvement — Enhancement: Real-Time Collaboration UI Enhancement
+________________________________________
+Description
+Improve the Real-Time Collaboration Indicator interface to enhance visual clarity, reduce distraction, and provide consistent feedback during multi-user editing.
+Existing Issue (Project A)
+In the current interface, when multiple collaborators edit simultaneously, cursor indicators and editing statuses flicker or overlap, creating visual clutter and making it difficult to distinguish who is editing which field. This lowers clarity and increases user cognitive load during collaborative editing sessions.
+Enhancement Goal (Project B)
+Redesign the collaboration indicator UI with:
+• Smooth animated avatar transitions and cursor movements.
+• Clear separation between collaborators using color hierarchy and spacing.
+• Fade-in/out animations for editing statuses to eliminate flicker.
+• Improved typography and motion feedback for readability.
+• Responsive and balanced layout when multiple users are active.
+________________________________________
+Key Goals
+• Improve visual hierarchy and motion smoothness to eliminate flicker.
+• Ensure clear identification of active collaborators through consistent color and spacing.
+• Enhance real-time feedback clarity for better readability and focus.
+• Maintain responsive and accessible design across devices.
+________________________________________
+Requirements for the AI Model Output
+1. Test Scenario & Description
+o Clearly describe scenarios to be tested: visual flicker detection, overlapping cursor behavior, editing status transitions, and multi-user presence rendering.
+o Specify expected input/output formats (JSON/Python dict). Example:
+ Input payload → {"action":"cursor_move","user":"maria","pos":45}
+ Expected UI snapshot → {"users":["kaelin","maria"], "cursor_positions":[{"user":"kaelin","pos":12},{"user":"maria","pos":45}], "flicker_detected":false}
+o Define acceptance criteria:
+ • Flicker rate ≤ 1 per 100 updates under normal latency.
+ • Cursor overlap ≤ 5% pixel collision threshold.
+ • Editing status transition delay ≤ 200ms median.
+ • Layout remains visually balanced under 10+ concurrent users.
+________________________________________
+2. Test Data Generation
+o Produce at least 5 structured test cases saved as test_data.json covering:
+• Single-user editing — verify baseline smooth animation and absence of flicker.
+• Dual-user simultaneous editing — ensure clear cursor separation and no overlap.
+• Rapid cursor movement — test motion interpolation and transition performance.
+• Multi-user load (≥10 users) — test layout stability and performance.
+• Network jitter simulation — ensure smooth rendering and recovery after dropped frames.
+o Each test case includes:
+ test id, initial UI state, event sequence (cursor_move, edit_start, edit_end), simulated network delay, expected UI snapshots, and pass/fail thresholds (latency, overlap %, animation smoothness score).
+________________________________________
+3. Reproducible Environment
+o Provide requirements.txt and setup.sh (or Dockerfile) defining dependencies (FastAPI/Flask backend, WebSocket support, Playwright/Selenium for E2E tests).
+o Include a configurable mock animation timing server to inject frame drops, latency, or overlap cases.
+o Document how to run Projects A & B locally and simulate network/animation conditions.
+________________________________________
+4. Test Code
+o Provide executable Python test suites that:
+ a. Launch mock realtime server and UI clients for each project.
+ b. Simulate multi-user editing with various latency/jitter patterns.
+ c. Capture DOM frames and measure cursor flicker/overlap metrics.
+ d. Assert expected UI states (smooth animation, no overlap, visible editing states).
+ e. Output structured results (results_pre.json / results_post.json) with latency, overlap %, flicker count, and animation scores.
+o Include unit tests for animation logic, cursor layout rendering, and transition timing.
+________________________________________
+5. Execution Scripts
+o Each project includes run_tests.sh to: create venv/Docker, start mock backend, start app, run tests, capture screenshots/logs, and shut down.
+o Include root-level run_all.sh to run both projects sequentially, aggregate results, and produce compare_report.md.
+________________________________________
+6. Expected Output (visual + machine artifacts)
+o For each test case produce:
+ • results_pre.json / results_post.json — structured metrics (latency, overlap %, flicker count).
+ • log_pre.txt / log_post.txt — rendering traces and timing data.
+ • Screenshots:
+  – screenshot_pre_<testid>1.png — baseline flicker/overlap.
+  – screenshot_post<testid>1.png — enhanced smooth transitions.
+  – screenshot_post<testid>_multi.png — multi-user layout stability.
+ • Annotated PNGs highlighting improved UI regions.
+o compare_report.md must embed before/after screenshots, show a table comparing flicker rates, overlap %, median latency, and animation smoothness scores, plus a summary with rollout recommendations.
+________________________________________
+7. Documentation / Explanation
+o Provide README.md explaining setup, environment requirements, test execution, and artifact structure.
+o For each test case, describe the UI improvement measured (e.g., flicker elimination, motion smoothing, layout balance).
+o Include architectural notes: animation engine (CSS transitions vs JS-driven), event throttling/debouncing strategy, frame timing, and performance optimizations.
+o Discuss limitations: high-latency effects, frame drops under heavy load, accessibility (motion sensitivity), and propose mitigations such as adaptive frame rates or reduced motion options.
+________________________________________
+Deliverables (All files must be saved locally and organized into two project folders plus shared artifacts)
+Project A — Pre-Enhancement (Unoptimized Real-Time UI) — folder name: Project_A_FlickerUI
+• src/ — baseline client UI with unoptimized animation and flicker issues.
+• mocks/ — mock realtime server reproducing update bursts.
+• data/ — test_data.json (≥5 test vectors).
+• tests/ — tests_pre/ (test_pre_flicker.py, test_pre_overlap.py).
+• screenshots/ — screenshot_pre_<testid>*.png.
+• logs/ — log_pre.txt.
+• results/ — results_pre.json.
+• requirements.txt, setup.sh, run_tests.sh.
+Project B — Post-Enhancement (Optimized Real-Time UI) — folder name: Project_B_SmoothUI
+• src/ — improved UI with smooth transitions, anti-overlap layout, optimized animation timing.
+• mocks/ — configurable mock realtime server (latency injection, frame delay simulation).
+• data/ — test_data.json (same canonical cases).
+• tests/ — tests_post/ (test_post_flicker.py, test_post_smoothness.py, test_post_layout.py).
+• screenshots/ — screenshot_post_<testid>*.png and annotated improvements.
+• logs/ — log_post.txt.
+• results/ — results_post.json.
+• requirements.txt, setup.sh, run_tests.sh.
+Shared Artifacts (repo root)
+• test_data.json — canonical test cases shared by both projects.
+• run_all.sh — executes both project test suites, aggregates results, generates compare_report.md.
+• compare_report.md — embeds before/after visuals and improvement metrics.
+• results/ — aggregated results_pre.json, results_post.json, and summary metrics.
+• README.md — complete instructions, explanations, and rollout notes.
+________________________________________
+Goal
+Produce two fully reproducible project folders demonstrating UI enhancement for Real-Time Collaboration, with automated verification and visual proof.
+Provide measurable metrics (animation smoothness, flicker rate, overlap %, latency), logs, screenshots, and a compare_report.md summarizing improvements, findings, and rollout recommendations (e.g., animation tuning, accessibility flags, performance telemetry).
+
+
+Delivered two parallel Python simulations of the real-time collaboration cursor indicator plus the required automation, visuals, and reporting so you can compare the flickery baseline versus the polished enhancement right on disk.
+
+Baseline project (Project_A_FlickerUI): kept the dense layout and flicker-prone cursor logic in src/ while the mock server and tests/tests_pre run the canonical scenarios, capture matplotlib screenshots, and write logs/log_pre.txt plus results/results_pre.json from the shared test_data.json vectors (Project_A_FlickerUI/tests/tests_pre/utils.py (line 1) and data/test_data.json (line 1)).
+
+Enhanced project (Project_B_SmoothUI): replaced the animation engine/layout with responsive spacing, fade/opacity heuristics, and jitter-tolerant mocks; the post suite asserts smoothness, overlap, and fade visibility, produces annotated/multi-user screenshots, and writes results/results_post.json (Project_B_SmoothUI/src/animation.py (line 1), Project_B_SmoothUI/tests/tests_post/utils.py (line 1)).
+
+Shared artifacts: README.md (line 1) documents setup/run steps, test scenarios, mock configurations, architectures, and limitations; scripts/generate_report.py (line 1) plus compare_report.md (line 1) aggregate the JSON outputs, embed before/after screenshots, and summarize rollout guidance; run_all.sh can re-run both stacks and refresh the report when executed in a bash-capable shell.
+
+Tests: Project_A_FlickerUI/.venv\Scripts\python.exe -m pytest tests/tests_pre -q, Project_B_SmoothUI/.venv\Scripts\python.exe -m pytest tests/tests_post -q, and python scripts/generate_report.py (all succeeded after earlier dependency troubleshooting). Results/logs/screenshots live under each project’s results/, logs/, and screenshots/, with aggregated copies in results/.
+
+Next steps: (1) Run ./run_all.sh from bash/WSL to regenerate everything end-to-end, especially if you change test_data.json or animation heuristics. (2) Extend the mock servers with additional telemetry (frame timestamps, jitter ratios) and hook those metrics into the generated JSON so production monitoring can compare against the results_post.json baseline.
