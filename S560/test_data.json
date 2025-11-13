@@ -1,0 +1,77 @@
+[
+  {
+    "test_id": "t1_single_user",
+    "description": "Single user edits slowly — expect no flicker and stable cursor",
+    "initial_state": {"users": ["alice"], "cursor_positions": [{"user":"alice","pos":10}]},
+    "event_sequence": [
+      {"action": "edit_start", "user": "alice", "delay": 0},
+      {"action": "cursor_move", "user": "alice", "pos": 12, "delay": 120},
+      {"action": "cursor_move", "user": "alice", "pos": 14, "delay": 100},
+      {"action": "edit_end", "user": "alice", "delay": 200}
+    ],
+    "simulated_network_delay_ms": 20,
+    "expected": {"flicker_detected": false, "cursor_overlap_pct": 0, "transition_delay_ms": 100}
+  },
+  {
+    "test_id": "t2_dual_simultaneous",
+    "description": "Two users edit simultaneously at close positions — expect separation and no overlap",
+    "initial_state": {"users": ["alice","bob"], "cursor_positions": [{"user":"alice","pos":12},{"user":"bob","pos":14}]},
+    "event_sequence": [
+      {"action": "edit_start", "user": "alice", "delay": 0},
+      {"action": "edit_start", "user": "bob", "delay": 0},
+      {"action": "cursor_move", "user": "alice", "pos": 16, "delay": 60},
+      {"action": "cursor_move", "user": "bob", "pos": 13, "delay": 60},
+      {"action": "edit_end", "user": "bob", "delay": 150},
+      {"action": "edit_end", "user": "alice", "delay": 150}
+    ],
+    "simulated_network_delay_ms": 35,
+    "expected": {"flicker_detected": false, "cursor_overlap_pct": 5, "transition_delay_ms": 150}
+  },
+  {
+    "test_id": "t3_rapid_cursor_motion",
+    "description": "Single user moves cursor quickly — expect smooth interpolation and no flicker",
+    "initial_state": {"users": ["kaelin"], "cursor_positions": [{"user":"kaelin","pos":20}]},
+    "event_sequence": [
+      {"action": "edit_start", "user": "kaelin", "delay": 0},
+      {"action": "cursor_move", "user": "kaelin", "pos": 80, "delay": 50},
+      {"action": "cursor_move", "user": "kaelin", "pos": 140, "delay": 50},
+      {"action": "cursor_move", "user": "kaelin", "pos": 220, "delay": 50},
+      {"action": "edit_end", "user": "kaelin", "delay": 100}
+    ],
+    "simulated_network_delay_ms": 15,
+    "expected": {"flicker_detected": false, "cursor_overlap_pct": 0, "animation_smoothness_score": 0.85}
+  },
+  {
+    "test_id": "t4_multi_user_load",
+    "description": "10+ users join and randomly move — ensure layout stability and no excessive overlap",
+    "initial_state": {"users": ["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"], "cursor_positions": []},
+    "event_sequence": [
+      {"action": "edit_start", "user": "u1", "delay": 0},
+      {"action": "cursor_move", "user": "u1", "pos": 14, "delay": 20},
+      {"action": "cursor_move", "user": "u2", "pos": 18, "delay": 30},
+      {"action": "cursor_move", "user": "u3", "pos": 22, "delay": 35},
+      {"action": "cursor_move", "user": "u4", "pos": 26, "delay": 40},
+      {"action": "cursor_move", "user": "u5", "pos": 30, "delay": 60},
+      {"action": "cursor_move", "user": "u6", "pos": 34, "delay": 50},
+      {"action": "cursor_move", "user": "u7", "pos": 38, "delay": 60},
+      {"action": "cursor_move", "user": "u8", "pos": 42, "delay": 70},
+      {"action": "cursor_move", "user": "u9", "pos": 46, "delay": 80},
+      {"action": "cursor_move", "user": "u10", "pos": 50, "delay": 90}
+    ],
+    "simulated_network_delay_ms": 45,
+    "expected": {"layout_balanced": true, "cursor_overlap_pct": 5, "flicker_rate": 0}
+  },
+  {
+    "test_id": "t5_network_jitter",
+    "description": "Simulated network jitter and dropped frames — UI should recover smoothly",
+    "initial_state": {"users": ["maria"], "cursor_positions": [{"user":"maria","pos":50}]},
+    "event_sequence": [
+      {"action": "edit_start", "user": "maria", "delay": 0},
+      {"action": "cursor_move", "user": "maria", "pos": 70, "delay": 200},
+      {"action": "cursor_move", "user": "maria", "pos": 90, "delay": 25},
+      {"action": "edit_end", "user": "maria", "delay": 500}
+    ],
+    "simulated_network_delay_ms": 300,
+    "expected": {"flicker_detected": false, "animation_recovery_time_ms": 500, "transition_delay_ms": 200}
+  }
+]
