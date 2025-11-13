@@ -1,0 +1,5 @@
+single_user: latency=45ms overlap=0.0% drop=0.04 score=100
+dual_user: latency=65ms overlap=0.0% drop=0.04 score=100
+rapid_movement: latency=55ms overlap=0.0% drop=0.04 score=73
+multi_user_load: latency=75ms overlap=0.0% drop=0.08 score=100
+network_jitter: latency=145ms overlap=0.0% drop=0.04 score=82

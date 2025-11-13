@@ -1,0 +1,314 @@
+{
+  "pre": {
+    "cases": [
+      {
+        "test_id": "single_user",
+        "description": "Baseline smooth single-user editing to check animation polish.",
+        "latency_ms": 20,
+        "overlap_pct": 0.0,
+        "flicker_count": 0,
+        "animation_score": 100,
+        "transition_delay_ms": 120,
+        "expected_snapshot": {
+          "users": [
+            "alex"
+          ],
+          "cursor_positions": [
+            {
+              "user": "alex",
+              "pos": 19
+            }
+          ],
+          "flicker_detected": false
+        }
+      },
+      {
+        "test_id": "dual_user",
+        "description": "Two users editing different sections to validate overlap handling.",
+        "latency_ms": 40,
+        "overlap_pct": 0.0,
+        "flicker_count": 1,
+        "animation_score": 88,
+        "transition_delay_ms": 90,
+        "expected_snapshot": {
+          "users": [
+            "bina",
+            "maria"
+          ],
+          "cursor_positions": [
+            {
+              "user": "bina",
+              "pos": 9
+            },
+            {
+              "user": "maria",
+              "pos": 33
+            }
+          ],
+          "flicker_detected": false
+        }
+      },
+      {
+        "test_id": "rapid_movement",
+        "description": "Frequent cursor swipes to test interpolation and jitter recovery.",
+        "latency_ms": 30,
+        "overlap_pct": 0.0,
+        "flicker_count": 2,
+        "animation_score": 76,
+        "transition_delay_ms": 90,
+        "expected_snapshot": {
+          "users": [
+            "kaelin"
+          ],
+          "cursor_positions": [
+            {
+              "user": "kaelin",
+              "pos": 8
+            }
+          ],
+          "flicker_detected": true
+        }
+      },
+      {
+        "test_id": "multi_user_load",
+        "description": "Ten+ collaborators concurrently to ensure balanced layout.",
+        "latency_ms": 50,
+        "overlap_pct": 0.0,
+        "flicker_count": 0,
+        "animation_score": 100,
+        "transition_delay_ms": 25,
+        "expected_snapshot": {
+          "users": [
+            "user1",
+            "user2",
+            "user3",
+            "user4",
+            "user5",
+            "user6",
+            "user7",
+            "user8",
+            "user9",
+            "user10"
+          ],
+          "cursor_positions": [
+            {
+              "user": "user1",
+              "pos": 2
+            },
+            {
+              "user": "user2",
+              "pos": 4
+            },
+            {
+              "user": "user3",
+              "pos": 7
+            },
+            {
+              "user": "user4",
+              "pos": 13
+            },
+            {
+              "user": "user5",
+              "pos": 9
+            },
+            {
+              "user": "user6",
+              "pos": 14
+            }
+          ],
+          "flicker_detected": true
+        }
+      },
+      {
+        "test_id": "network_jitter",
+        "description": "Delayed frames and intermittent updates to test jitter resilience.",
+        "latency_ms": 120,
+        "overlap_pct": 0.0,
+        "flicker_count": 1,
+        "animation_score": 88,
+        "transition_delay_ms": 70,
+        "expected_snapshot": {
+          "users": [
+            "juno",
+            "saul"
+          ],
+          "cursor_positions": [
+            {
+              "user": "juno",
+              "pos": 8
+            },
+            {
+              "user": "saul",
+              "pos": 22
+            }
+          ],
+          "flicker_detected": true
+        }
+      }
+    ],
+    "summary": {
+      "avg_latency_ms": 52.0,
+      "avg_overlap_pct": 0.0,
+      "avg_animation_score": 90.4
+    }
+  },
+  "post": {
+    "cases": [
+      {
+        "test_id": "single_user",
+        "bt_description": "Baseline smooth single-user editing to check animation polish.",
+        "latency_ms": 45,
+        "drop_rate": 0.04,
+        "overlap_pct": 0.0,
+        "animation_score": 100,
+        "transition_delay_ms": 160,
+        "fade_visibility": 1.0,
+        "expected_snapshot": {
+          "users": [
+            "alex"
+          ],
+          "cursor_positions": [
+            {
+              "user": "alex",
+              "pos": 19
+            }
+          ],
+          "flicker_detected": false
+        }
+      },
+      {
+        "test_id": "dual_user",
+        "bt_description": "Two users editing different sections to validate overlap handling.",
+        "latency_ms": 65,
+        "drop_rate": 0.04,
+        "overlap_pct": 0.0,
+        "animation_score": 100,
+        "transition_delay_ms": 190,
+        "fade_visibility": 1.0,
+        "expected_snapshot": {
+          "users": [
+            "bina",
+            "maria"
+          ],
+          "cursor_positions": [
+            {
+              "user": "bina",
+              "pos": 9
+            },
+            {
+              "user": "maria",
+              "pos": 33
+            }
+          ],
+          "flicker_detected": false
+        }
+      },
+      {
+        "test_id": "rapid_movement",
+        "bt_description": "Frequent cursor swipes to test interpolation and jitter recovery.",
+        "latency_ms": 55,
+        "drop_rate": 0.04,
+        "overlap_pct": 0.0,
+        "animation_score": 73,
+        "transition_delay_ms": 105,
+        "fade_visibility": 0.5,
+        "expected_snapshot": {
+          "users": [
+            "kaelin"
+          ],
+          "cursor_positions": [
+            {
+              "user": "kaelin",
+              "pos": 8
+            }
+          ],
+          "flicker_detected": true
+        }
+      },
+      {
+        "test_id": "multi_user_load",
+        "bt_description": "Ten+ collaborators concurrently to ensure balanced layout.",
+        "latency_ms": 75,
+        "drop_rate": 0.08,
+        "overlap_pct": 0.0,
+        "animation_score": 100,
+        "transition_delay_ms": 68,
+        "fade_visibility": 0.875,
+        "expected_snapshot": {
+          "users": [
+            "user1",
+            "user2",
+            "user3",
+            "user4",
+            "user5",
+            "user6",
+            "user7",
+            "user8",
+            "user9",
+            "user10"
+          ],
+          "cursor_positions": [
+            {
+              "user": "user1",
+              "pos": 2
+            },
+            {
+              "user": "user2",
+              "pos": 4
+            },
+            {
+              "user": "user3",
+              "pos": 7
+            },
+            {
+              "user": "user4",
+              "pos": 13
+            },
+            {
+              "user": "user5",
+              "pos": 9
+            },
+            {
+              "user": "user6",
+              "pos": 14
+            }
+          ],
+          "flicker_detected": true
+        }
+      },
+      {
+        "test_id": "network_jitter",
+        "bt_description": "Delayed frames and intermittent updates to test jitter resilience.",
+        "latency_ms": 145,
+        "drop_rate": 0.04,
+        "overlap_pct": 0.0,
+        "animation_score": 82,
+        "transition_delay_ms": 80,
+        "fade_visibility": 0.5,
+        "expected_snapshot": {
+          "users": [
+            "juno",
+            "saul"
+          ],
+          "cursor_positions": [
+            {
+              "user": "juno",
+              "pos": 8
+            },
+            {
+              "user": "saul",
+              "pos": 22
+            }
+          ],
+          "flicker_detected": true
+        }
+      }
+    ],
+    "summary": {
+      "avg_latency_ms": 77.0,
+      "avg_overlap_pct": 0.0,
+      "avg_animation_score": 91.0,
+      "avg_fade_visibility": 0.775
+    }
+  }
+}

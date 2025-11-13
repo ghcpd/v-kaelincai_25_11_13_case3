@@ -1,0 +1,5 @@
+single_user: latency=20ms overlap=0.0% flickers=0 score=100
+dual_user: latency=40ms overlap=0.0% flickers=1 score=88
+rapid_movement: latency=30ms overlap=0.0% flickers=2 score=76
+multi_user_load: latency=50ms overlap=0.0% flickers=0 score=100
+network_jitter: latency=120ms overlap=0.0% flickers=1 score=88
