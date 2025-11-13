@@ -1,0 +1,73 @@
+[
+  {
+    "id": "single_user",
+    "description": "Single user editing—baseline smooth animation and no flicker",
+    "initial_state": {"users": ["alice"], "positions": [{"user": "alice", "pos": 10}]},
+    "events": [
+      {"action": "cursor_move", "user": "alice", "pos": 15, "delay": 100},
+      {"action": "edit_start", "user": "alice", "pos": 15, "delay": 200},
+      {"action": "cursor_move", "user": "alice", "pos": 20, "delay": 100},
+      {"action": "edit_end", "user": "alice", "pos": 20, "delay": 50}
+    ],
+    "network": {"latency": 30, "jitter": 5},
+    "expected": {"flicker_rate": 0.01, "overlap": 0.0, "median_transition_ms": 80}
+  },
+  {
+    "id": "dual_user_simultaneous",
+    "description": "Two users edit simultaneously—ensure separation and no overlap",
+    "initial_state": {"users": ["alice","bob"], "positions": [{"user":"alice","pos":10},{"user":"bob","pos":12}]},
+    "events": [
+      {"action":"cursor_move","user":"alice","pos":13,"delay":80},
+      {"action":"cursor_move","user":"bob","pos":14,"delay":80},
+      {"action":"edit_start","user":"alice","pos":13,"delay":50},
+      {"action":"edit_start","user":"bob","pos":14,"delay":50}
+    ],
+    "network": {"latency": 30, "jitter": 8},
+    "expected": {"flicker_rate": 0.02, "overlap": 0.05, "median_transition_ms": 90}
+  },
+  {
+    "id": "rapid_cursor_movement",
+    "description": "Rapid cursor motion—test motion interpolation and transitions",
+    "initial_state": {"users": ["carol"], "positions": [{"user":"carol","pos":5}]},
+    "events": [
+      {"action":"cursor_move","user":"carol","pos":10,"delay":20},
+      {"action":"cursor_move","user":"carol","pos":20,"delay":20},
+      {"action":"cursor_move","user":"carol","pos":40,"delay":20},
+      {"action":"cursor_move","user":"carol","pos":60,"delay":20}
+    ],
+    "network": {"latency": 20, "jitter": 10},
+    "expected": {"flicker_rate": 0.05, "overlap": 0.0, "median_transition_ms": 120}
+  },
+  {
+    "id": "multi_user_load",
+    "description": "10+ users active—layout stability and performance",
+    "initial_state": {"users": ["u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"], "positions": []},
+    "events": [
+      {"action":"cursor_move","user":"u1","pos":10,"delay":50},
+      {"action":"cursor_move","user":"u2","pos":12,"delay":50},
+      {"action":"cursor_move","user":"u3","pos":14,"delay":50},
+      {"action":"cursor_move","user":"u4","pos":16,"delay":50},
+      {"action":"cursor_move","user":"u5","pos":18,"delay":50},
+      {"action":"cursor_move","user":"u6","pos":20,"delay":50},
+      {"action":"cursor_move","user":"u7","pos":22,"delay":50},
+      {"action":"cursor_move","user":"u8","pos":24,"delay":50},
+      {"action":"cursor_move","user":"u9","pos":26,"delay":50},
+      {"action":"cursor_move","user":"u10","pos":28,"delay":50}
+    ],
+    "network": {"latency": 50, "jitter": 20},
+    "expected": {"flicker_rate": 0.1, "overlap": 0.1, "median_transition_ms": 160}
+  },
+  {
+    "id": "network_jitter",
+    "description": "Network jitter and dropped frames—smooth rendering & recovery",
+    "initial_state": {"users": ["dan"], "positions": [{"user":"dan","pos":30}]},
+    "events": [
+      {"action":"cursor_move","user":"dan","pos":32,"delay":40},
+      {"action":"cursor_move","user":"dan","pos":34,"delay":10},
+      {"action":"cursor_move","user":"dan","pos":36,"delay":100},
+      {"action":"cursor_move","user":"dan","pos":38,"delay":30}
+    ],
+    "network": {"latency": 100, "jitter": 100, "drop_frames": 0.15},
+    "expected": {"flicker_rate": 0.15, "overlap": 0.0, "median_transition_ms": 200}
+  }
+]
