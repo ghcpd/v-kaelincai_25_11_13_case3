@@ -1,0 +1,326 @@
+{
+  "test_cases": [
+    {
+      "test_id": "TC001_single_user_baseline",
+      "description": "Single-user editing with smooth animation — verify baseline absence of flicker",
+      "initial_state": {
+        "active_users": ["alice"],
+        "cursors": [{"user": "alice", "pos": 0, "field": "title"}],
+        "editing_status": {"alice": {"field": "title", "status": "editing"}},
+        "num_users": 1
+      },
+      "event_sequence": [
+        {"event_type": "cursor_move", "user": "alice", "pos": 5, "timestamp": 0},
+        {"event_type": "cursor_move", "user": "alice", "pos": 10, "timestamp": 50},
+        {"event_type": "cursor_move", "user": "alice", "pos": 15, "timestamp": 100},
+        {"event_type": "cursor_move", "user": "alice", "pos": 20, "timestamp": 150},
+        {"event_type": "edit_end", "user": "alice", "timestamp": 200}
+      ],
+      "network_conditions": {
+        "latency_ms": 0,
+        "jitter_ms": 0,
+        "frame_drop_rate": 0.0
+      },
+      "expected_ui_snapshots": [
+        {
+          "timestamp": 0,
+          "active_users": ["alice"],
+          "cursors": [{"user": "alice", "pos": 5}],
+          "flicker_detected": false,
+          "cursor_overlap_percentage": 0.0,
+          "visible_editing_states": ["alice"]
+        },
+        {
+          "timestamp": 50,
+          "active_users": ["alice"],
+          "cursors": [{"user": "alice", "pos": 10}],
+          "flicker_detected": false,
+          "cursor_overlap_percentage": 0.0,
+          "visible_editing_states": ["alice"]
+        },
+        {
+          "timestamp": 200,
+          "active_users": [],
+          "cursors": [],
+          "flicker_detected": false,
+          "cursor_overlap_percentage": 0.0,
+          "visible_editing_states": []
+        }
+      ],
+      "pass_thresholds": {
+        "max_flicker_rate": 1,
+        "max_cursor_overlap_percentage": 5.0,
+        "max_editing_status_delay_ms": 200,
+        "min_animation_smoothness_score": 0.95,
+        "max_latency_ms": 100
+      }
+    },
+    {
+      "test_id": "TC002_dual_user_simultaneous",
+      "description": "Dual-user simultaneous editing — ensure clear cursor separation and no overlap",
+      "initial_state": {
+        "active_users": ["alice", "bob"],
+        "cursors": [
+          {"user": "alice", "pos": 0, "field": "title"},
+          {"user": "bob", "pos": 0, "field": "description"}
+        ],
+        "editing_status": {
+          "alice": {"field": "title", "status": "editing"},
+          "bob": {"field": "description", "status": "editing"}
+        },
+        "num_users": 2
+      },
+      "event_sequence": [
+        {"event_type": "cursor_move", "user": "alice", "pos": 10, "field": "title", "timestamp": 0},
+        {"event_type": "cursor_move", "user": "bob", "pos": 5, "field": "description", "timestamp": 10},
+        {"event_type": "cursor_move", "user": "alice", "pos": 20, "field": "title", "timestamp": 50},
+        {"event_type": "cursor_move", "user": "bob", "pos": 15, "field": "description", "timestamp": 60},
+        {"event_type": "edit_end", "user": "alice", "timestamp": 150},
+        {"event_type": "edit_end", "user": "bob", "timestamp": 160}
+      ],
+      "network_conditions": {
+        "latency_ms": 25,
+        "jitter_ms": 5,
+        "frame_drop_rate": 0.0
+      },
+      "expected_ui_snapshots": [
+        {
+          "timestamp": 0,
+          "active_users": ["alice", "bob"],
+          "cursors": [
+            {"user": "alice", "pos": 10, "field": "title"},
+            {"user": "bob", "pos": 0, "field": "description"}
+          ],
+          "flicker_detected": false,
+          "cursor_overlap_percentage": 0.0,
+          "visible_editing_states": ["alice", "bob"],
+          "distinct_colors_detected": true
+        },
+        {
+          "timestamp": 60,
+          "active_users": ["alice", "bob"],
+          "cursors": [
+            {"user": "alice", "pos": 20, "field": "title"},
+            {"user": "bob", "pos": 15, "field": "description"}
+          ],
+          "flicker_detected": false,
+          "cursor_overlap_percentage": 0.0,
+          "visible_editing_states": ["alice", "bob"],
+          "distinct_colors_detected": true
+        }
+      ],
+      "pass_thresholds": {
+        "max_flicker_rate": 2,
+        "max_cursor_overlap_percentage": 5.0,
+        "max_editing_status_delay_ms": 200,
+        "min_animation_smoothness_score": 0.90,
+        "max_latency_ms": 150
+      }
+    },
+    {
+      "test_id": "TC003_rapid_cursor_movement",
+      "description": "Rapid cursor movement — test motion interpolation and transition performance",
+      "initial_state": {
+        "active_users": ["charlie"],
+        "cursors": [{"user": "charlie", "pos": 0, "field": "title"}],
+        "editing_status": {"charlie": {"field": "title", "status": "editing"}},
+        "num_users": 1
+      },
+      "event_sequence": [
+        {"event_type": "cursor_move", "user": "charlie", "pos": 5, "timestamp": 0},
+        {"event_type": "cursor_move", "user": "charlie", "pos": 10, "timestamp": 10},
+        {"event_type": "cursor_move", "user": "charlie", "pos": 15, "timestamp": 20},
+        {"event_type": "cursor_move", "user": "charlie", "pos": 20, "timestamp": 30},
+        {"event_type": "cursor_move", "user": "charlie", "pos": 25, "timestamp": 40},
+        {"event_type": "cursor_move", "user": "charlie", "pos": 30, "timestamp": 50},
+        {"event_type": "cursor_move", "user": "charlie", "pos": 35, "timestamp": 60},
+        {"event_type": "cursor_move", "user": "charlie", "pos": 40, "timestamp": 70},
+        {"event_type": "edit_end", "user": "charlie", "timestamp": 80}
+      ],
+      "network_conditions": {
+        "latency_ms": 10,
+        "jitter_ms": 3,
+        "frame_drop_rate": 0.02
+      },
+      "expected_ui_snapshots": [
+        {
+          "timestamp": 0,
+          "active_users": ["charlie"],
+          "cursors": [{"user": "charlie", "pos": 5}],
+          "flicker_detected": false,
+          "animation_quality": "smooth",
+          "frame_skip_count": 0
+        },
+        {
+          "timestamp": 40,
+          "active_users": ["charlie"],
+          "cursors": [{"user": "charlie", "pos": 25}],
+          "flicker_detected": false,
+          "animation_quality": "smooth",
+          "frame_skip_count": 1
+        }
+      ],
+      "pass_thresholds": {
+        "max_flicker_rate": 0,
+        "max_cursor_overlap_percentage": 0.0,
+        "max_animation_drop_frames": 3,
+        "min_animation_smoothness_score": 0.85,
+        "max_latency_ms": 100
+      }
+    },
+    {
+      "test_id": "TC004_multi_user_load_10users",
+      "description": "Multi-user load (≥10 users) — test layout stability and performance",
+      "initial_state": {
+        "active_users": ["user1", "user2", "user3", "user4", "user5", "user6", "user7", "user8", "user9", "user10"],
+        "cursors": [
+          {"user": "user1", "pos": 0, "field": "section_a"},
+          {"user": "user2", "pos": 5, "field": "section_a"},
+          {"user": "user3", "pos": 10, "field": "section_b"},
+          {"user": "user4", "pos": 15, "field": "section_b"},
+          {"user": "user5", "pos": 20, "field": "section_c"},
+          {"user": "user6", "pos": 25, "field": "section_c"},
+          {"user": "user7", "pos": 30, "field": "section_d"},
+          {"user": "user8", "pos": 35, "field": "section_d"},
+          {"user": "user9", "pos": 40, "field": "section_e"},
+          {"user": "user10", "pos": 45, "field": "section_e"}
+        ],
+        "editing_status": {
+          "user1": {"field": "section_a", "status": "editing"},
+          "user2": {"field": "section_a", "status": "viewing"},
+          "user3": {"field": "section_b", "status": "editing"},
+          "user4": {"field": "section_b", "status": "idle"},
+          "user5": {"field": "section_c", "status": "editing"},
+          "user6": {"field": "section_c", "status": "viewing"},
+          "user7": {"field": "section_d", "status": "editing"},
+          "user8": {"field": "section_d", "status": "idle"},
+          "user9": {"field": "section_e", "status": "editing"},
+          "user10": {"field": "section_e", "status": "viewing"}
+        },
+        "num_users": 10
+      },
+      "event_sequence": [
+        {"event_type": "cursor_move", "user": "user1", "pos": 5, "field": "section_a", "timestamp": 0},
+        {"event_type": "cursor_move", "user": "user3", "pos": 12, "field": "section_b", "timestamp": 5},
+        {"event_type": "cursor_move", "user": "user5", "pos": 22, "field": "section_c", "timestamp": 10},
+        {"event_type": "cursor_move", "user": "user7", "pos": 32, "field": "section_d", "timestamp": 15},
+        {"event_type": "cursor_move", "user": "user9", "pos": 42, "field": "section_e", "timestamp": 20},
+        {"event_type": "status_change", "user": "user2", "status": "editing", "field": "section_a", "timestamp": 25},
+        {"event_type": "status_change", "user": "user4", "status": "editing", "field": "section_b", "timestamp": 30},
+        {"event_type": "edit_end", "user": "user1", "timestamp": 100},
+        {"event_type": "edit_end", "user": "user3", "timestamp": 105}
+      ],
+      "network_conditions": {
+        "latency_ms": 50,
+        "jitter_ms": 15,
+        "frame_drop_rate": 0.05
+      },
+      "expected_ui_snapshots": [
+        {
+          "timestamp": 0,
+          "active_users_count": 10,
+          "layout_balance": "balanced",
+          "visible_cursor_count": 10,
+          "max_cursor_overlap_percentage": 0.0,
+          "flicker_detected": false,
+          "performance_frame_rate": 60
+        },
+        {
+          "timestamp": 30,
+          "active_users_count": 10,
+          "layout_balance": "balanced",
+          "visible_cursor_count": 10,
+          "max_cursor_overlap_percentage": 2.0,
+          "flicker_detected": false,
+          "performance_frame_rate": 55
+        }
+      ],
+      "pass_thresholds": {
+        "max_flicker_rate": 5,
+        "max_cursor_overlap_percentage": 5.0,
+        "min_visible_users": 10,
+        "layout_balance_threshold": 0.8,
+        "min_animation_smoothness_score": 0.75,
+        "max_latency_ms": 300
+      }
+    },
+    {
+      "test_id": "TC005_network_jitter_recovery",
+      "description": "Network jitter simulation — ensure smooth rendering and recovery after dropped frames",
+      "initial_state": {
+        "active_users": ["diana", "eve"],
+        "cursors": [
+          {"user": "diana", "pos": 0, "field": "title"},
+          {"user": "eve", "pos": 10, "field": "content"}
+        ],
+        "editing_status": {
+          "diana": {"field": "title", "status": "editing"},
+          "eve": {"field": "content", "status": "editing"}
+        },
+        "num_users": 2
+      },
+      "event_sequence": [
+        {"event_type": "cursor_move", "user": "diana", "pos": 5, "timestamp": 0},
+        {"event_type": "cursor_move", "user": "eve", "pos": 15, "timestamp": 5},
+        {"event_type": "cursor_move", "user": "diana", "pos": 10, "timestamp": 50},
+        {"event_type": "cursor_move", "user": "eve", "pos": 20, "timestamp": 55},
+        {"event_type": "cursor_move", "user": "diana", "pos": 15, "timestamp": 100},
+        {"event_type": "cursor_move", "user": "eve", "pos": 25, "timestamp": 105},
+        {"event_type": "edit_end", "user": "diana", "timestamp": 150},
+        {"event_type": "edit_end", "user": "eve", "timestamp": 155}
+      ],
+      "network_conditions": {
+        "latency_ms": 100,
+        "jitter_ms": 50,
+        "frame_drop_rate": 0.15,
+        "recovery_time_ms": 500
+      },
+      "expected_ui_snapshots": [
+        {
+          "timestamp": 0,
+          "active_users": ["diana", "eve"],
+          "cursors": [
+            {"user": "diana", "pos": 5},
+            {"user": "eve", "pos": 15}
+          ],
+          "flicker_detected": false,
+          "dropped_frames": 0,
+          "animation_recovery_score": 1.0
+        },
+        {
+          "timestamp": 50,
+          "active_users": ["diana", "eve"],
+          "cursors": [
+            {"user": "diana", "pos": 10},
+            {"user": "eve", "pos": 20}
+          ],
+          "flicker_detected": false,
+          "dropped_frames": 2,
+          "animation_recovery_score": 0.95
+        },
+        {
+          "timestamp": 160,
+          "active_users": [],
+          "cursors": [],
+          "flicker_detected": false,
+          "dropped_frames": 3,
+          "animation_recovery_score": 0.90
+        }
+      ],
+      "pass_thresholds": {
+        "max_flicker_rate": 3,
+        "max_cursor_overlap_percentage": 5.0,
+        "max_frame_drop_tolerance": 5,
+        "min_recovery_score": 0.85,
+        "max_latency_ms": 300
+      }
+    }
+  ],
+  "metrics_definitions": {
+    "flicker_rate": "Number of flicker events (visibility toggling) per 100 update events",
+    "cursor_overlap_percentage": "Percentage of pixel collision between cursor indicators (0-100%)",
+    "editing_status_delay": "Median time in milliseconds between status change event and visible UI update",
+    "animation_smoothness_score": "Score 0-1 indicating smoothness (1.0 = perfect 60fps, 0.8 = 48fps equivalent drops)",
+    "layout_balance_threshold": "Normalized score 0-1 for visual balance under multi-user load (1.0 = perfectly balanced)"
+  }
+}
